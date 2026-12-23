@@ -1,0 +1,291 @@
+<!doctype html><meta charset="utf-8"><title>Family Tree Wheel</title>
+<meta name="claude:search" content="A circular genealogy chart, starting with a biblical tree from Adam. Add people, wives and skipped generations, center the wheel on anyone, color family lines, and open or save tree files.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="css">
+:root{--bg:#eef0ea;--card:#fff;--ink:#1d2a2a;--line:#56635f;--fill:#d2b48c;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#152020;--card:#1f2d2d;--ink:#eef0ea;--line:#9aa8a3;--fill:#6d5737;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#152020;--card:#1f2d2d;--ink:#eef0ea;--line:#9aa8a3;--fill:#6d5737;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:15px Georgia,serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:6px;padding:8px}button,input,select,textarea,.f{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 9px;max-width:100%}
+button,.f{cursor:pointer}#wrap{flex:1;position:relative;overflow:hidden;min-height:0}svg{width:100%;height:100%;touch-action:none;cursor:grab}
+aside{position:absolute;right:8px;top:8px;width:270px;max-width:calc(100% - 40px);max-height:calc(100% - 40px);overflow:auto;background:var(--card);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:7px}
+aside[hidden]{display:none}h2{margin:0;font-size:20px}label{display:flex;justify-content:space-between;gap:8px;align-items:center}
+svg text{fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+nav{position:absolute;right:8px;top:8px;width:190px;max-height:80%;overflow:auto;background:var(--card);border:1px solid var(--line);padding:8px}nav input,nav button{width:100%;box-sizing:border-box;margin-top:4px}#bar:not([hidden]){display:contents}aside{left:8px;right:auto;line-height:1.5;padding:16px;gap:12px}details>*:not(summary){margin-top:8px}details input:not([type=color]),details button{width:100%;box-sizing:border-box}details label{display:block}summary{cursor:pointer;font-weight:bold}
+</style>
+<header><button id="set">Settings</button><span id="bar" hidden><button id="all">Whole tree</button><button id="up">Up one</button><button id="fit">Fit</button><button id="undo">Undo</button><button id="save">Save file</button><label class="f">Open file<input id="open" type="file" accept=".json,.svg" hidden></label><button id="imp">From picture or text</button><button id="dlh">Download HTML</button></span><span style="margin-left:auto"><button id="t1">Genealogy</button><button id="t2">Timeline</button></span></header>
+<div id="wrap"><svg id="svg"><g id="g"></g></svg><nav><input id="find" placeholder="Find a name"><details><summary>Files</summary><div id="fl"></div></details></nav><aside id="side" hidden></aside></div>
+<script>
+const SRC=document.currentScript?.textContent,SHELL=["#css","header","#wrap"].map(q=>document.querySelector?.(q)?.outerHTML).join('');
+const DATA=`Adam|Eve:Cain,Abel,Seth
+Cain>Enoch>Irad>Mehujael>Methushael>Lamech
+Lamech|Adah:Jabal,Jubal
+Lamech|Zillah:Tubal-cain,Naamah
+Seth>Enosh>Kenan>Mahalalel>Jared>Enoch~2>Methuselah>Lamech~2>Noah
+Noah:Shem,Ham,Japheth
+Japheth:Gomer,Magog,Madai,Javan,Tubal,Meshech,Tiras
+Gomer:Ashkenaz,Riphath,Togarmah
+Javan:Elishah,Tarshish,Kittim,Dodanim
+Ham:Cush,Mizraim,Put,Canaan
+Cush:Seba,Havilah,Sabtah,Raamah,Sabteca,Nimrod
+Raamah:Sheba,Dedan
+Mizraim:Ludim,Anamim,Lehabim,Naphtuhim,Pathrusim,Casluhim,Caphtorim
+Canaan:Sidon,Heth
+Shem:Elam,Asshur,Arpachshad,Lud,Aram
+Aram:Uz,Hul,Gether,Mash
+Arpachshad>Shelah>Eber
+Eber:Peleg,Joktan
+Joktan:Almodad,Sheleph,Hazarmaveth,Jerah,Hadoram,Uzal,Diklah,Obal,Abimael,Sheba~2,Ophir,Havilah~2,Jobab
+Peleg>Reu>Serug>Nahor>Terah
+Terah:Abraham,Nahor~2,Haran
+Haran:Lot,Milcah,Iscah
+Lot|Older daughter:Moab
+Lot|Younger daughter:Ben-ammi
+Nahor~2|Milcah:Uz~2,Buz,Kemuel,Chesed,Hazo,Pildash,Jidlaph,Bethuel
+Nahor~2|Reumah:Tebah,Gaham,Tahash,Maacah
+Bethuel:Laban,Rebekah
+Laban:Leah,Rachel
+Abraham|Sarah:Isaac
+Abraham|Hagar:Ishmael
+Abraham|Keturah:Zimran,Jokshan,Medan,Midian,Ishbak,Shuah
+Jokshan:Sheba~3,Dedan~2
+Midian:Ephah,Epher,Hanoch,Abida,Eldaah
+Ishmael:Nebaioth,Kedar,Adbeel,Mibsam,Mishma,Dumah,Massa,Hadad,Tema,Jetur,Naphish,Kedemah
+Isaac|Rebekah:Esau,Jacob
+Esau|Adah:Eliphaz
+Esau|Basemath:Reuel
+Esau|Oholibamah:Jeush,Jalam,Korah
+Jacob|Leah:Reuben,Simeon,Levi,Judah,Issachar,Zebulun,Dinah
+Jacob|Bilhah:Dan,Naphtali
+Jacob|Zilpah:Gad,Asher
+Jacob|Rachel:Joseph,Benjamin
+Reuben:Hanoch~2,Pallu,Hezron,Carmi
+Simeon:Jemuel,Jamin,Ohad,Jachin,Zohar,Shaul
+Levi:Gershon,Kohath,Merari
+Kohath:Amram,Izhar,Hebron,Uzziel
+Amram|Jochebed:Aaron,Moses,Miriam
+Aaron|Elisheba:Nadab,Abihu,Eleazar,Ithamar
+Eleazar>Phinehas
+Moses|Zipporah:Gershom,Eliezer
+Judah|Shua's daughter:Er,Onan,Shelah~2
+Judah|Tamar:Perez,Zerah
+Issachar:Tola,Puvah,Job,Shimron
+Zebulun:Sered,Elon,Jahleel
+Gad:Ziphion,Haggi,Shuni,Ezbon,Eri,Arodi,Areli
+Asher:Imnah,Ishvah,Ishvi,Beriah,Serah
+Joseph|Asenath:Manasseh,Ephraim
+Benjamin:Bela,Becher,Ashbel,Gera,Naaman,Ehi,Rosh,Muppim,Huppim,Ard
+Dan:Hushim
+Naphtali:Jahzeel,Guni,Jezer,Shillem
+Perez>Hezron~2>Ram>Amminadab>Nahshon>Salmon
+Salmon|Rahab:Boaz
+Boaz|Ruth:Obed
+Obed>Jesse
+Jesse:Eliab,Abinadab,Shimea,Nethanel,Raddai,Ozem,David,Zeruiah,Abigail
+David|Bathsheba:Solomon,Nathan,Shobab,Shimea~2
+David|Ahinoam:Amnon
+David|Abigail:Chileab
+David|Maacah:Absalom,Tamar~2
+David|Haggith:Adonijah
+David|Abital:Shephatiah
+David|Eglah:Ithream
+Solomon|Naamah:Rehoboam
+Rehoboam>Abijah>Asa>Jehoshaphat>Joram>Uzziah^3>Jotham>Ahaz>Hezekiah>Manasseh~2>Amon>Josiah>Jeconiah^1>Shealtiel>Zerubbabel>Abiud>Eliakim>Azor>Zadok>Achim>Eliud>Eleazar~2>Matthan>Jacob~2>Joseph~2
+Joseph~2|Mary:Jesus
+Eliphaz:Teman,Omar,Zepho,Gatam,Kenaz
+Eliphaz|Timna:Amalek
+Nathan>Mattatha>Menna>Melea>Eliakim~l>Jonam>Joseph~a>Judah~a>Simeon~a>Levi~a>Matthat~a>Jorim>Eliezer~l>Joshua>Er~l>Elmadam>Cosam>Addi>Melki>Neri>Shealtiel~l>Zerubbabel~l>Rhesa>Joanan>Joda>Josech>Semein>Mattathias>Maath>Naggai>Esli>Nahum>Amos>Mattathias~l>Joseph~b>Jannai>Melki~l>Levi~b>Matthat~b>Heli>Joseph (Luke)`;
+const LXX=Object.fromEntries('Cain:Kain,Irad:Gaidad,Mehujael:Maiel,Methushael:Mathousala,Lamech:Lamek,Jabal:Jobel,Tubal-cain:Thobel,Naamah:Noema,Zillah:Sella,Enosh:Enos,Kenan:Kainan,Mahalalel:Maleleel,Methuselah:Mathousala,Noah:Noe,Shem:Sem,Ham:Cham,Japheth:Iapheth,Gomer:Gamer,Madai:Madoi,Javan:Iovan,Tubal:Thobel,Meshech:Mosoch,Tiras:Thiras,Ashkenaz:Aschanaz,Togarmah:Thorgama,Elishah:Elisa,Dodanim:Rhodians,Cush:Chus,Mizraim:Mesrain,Put:Phoud,Canaan:Chanaan,Seba:Saba,Havilah:Evila,Raamah:Rhegma,Nimrod:Nebrod,Dedan:Dadan,Arpachshad:Arphaxad,Shelah:Sala,Eber:Heber,Peleg:Phaleg,Joktan:Iektan,Reu:Ragau,Serug:Seruch,Nahor:Nachor,Terah:Tharrha,Abraham:Abraam,Sarah:Sarra,Haran:Arrhan,Keturah:Chettura,Zimran:Zombran,Jokshan:Iexan,Medan:Madal,Midian:Madiam,Ishbak:Iesbok,Shuah:Soue,Ishmael:Ismael,Nebaioth:Nabaioth,Adbeel:Nabdeel,Mibsam:Massam,Mishma:Masma,Dumah:Idouma,Hadad:Choddan,Tema:Thaiman,Jetur:Ietur,Naphish:Naphes,Kedemah:Kedma,Rebekah:Rebekka,Leah:Leia,Jacob:Iakob,Reuben:Rouben,Simeon:Symeon,Levi:Leui,Judah:Ioudas,Zebulun:Zaboulon,Dinah:Deina,Naphtali:Nephthalim,Benjamin:Beniamin,Kohath:Kaath,Amram:Ambram,Moses:Mouses,Miriam:Mariam,Jochebed:Iochabed,Phinehas:Phinees,Gershom:Gersam,Perez:Phares,Zerah:Zara,Hezron:Esrom,Ram:Aram,Amminadab:Aminadab,Nahshon:Naasson,Boaz:Boos,Jesse:Iessai,David:Dauid,Solomon:Salomon,Rehoboam:Roboam,Abijah:Abia,Joram:Ioram,Uzziah:Ozias,Hezekiah:Ezekias,Josiah:Iosias,Shealtiel:Salathiel,Zerubbabel:Zorobabel,Manasseh:Manasses,Korah:Kore,Eliphaz:Eliphas,Teman:Thaiman,Zepho:Sophar,Gatam:Gothom,Kenaz:Kenez,Hushim:Asom'.split(',').map(a=>a.split(':')));LXX.Shelah='Sala; LXX has Kainan before him';
+const Y={Adam:0,Seth:130,Enosh:235,Kenan:325,Mahalalel:395,Jared:460,Enoch:622,Methuselah:687,Lamech:874,Noah:1056},SL=['Seth','Enosh','Kenan','Mahalalel','Jared','Enoch','Methuselah','Lamech','Noah'];
+const label=x=>x.n+(O.lxx&&LXX[x.n]?' ('+LXX[x.n]+')':'');
+const year=x=>x.d||(x.n=='Adam'&&!x.p?'year 0':SL.includes(x.n)&&x.p&&T.people[x.p].n==(SL[SL.indexOf(x.n)-1]||'Adam')?'year '+Y[x.n]:'');
+function addMore(){const P=T.people,find=(n,p)=>Object.keys(P).find(i=>P[i].n==n&&(!p||P[i].p==p));
+ for(const l of `Eliphaz:Teman,Omar,Zepho,Gatam,Kenaz
+Eliphaz|Timna:Amalek
+Nathan>Mattatha>Menna>Melea>Eliakim~l>Jonam>Joseph~a>Judah~a>Simeon~a>Levi~a>Matthat~a>Jorim>Eliezer~l>Joshua>Er~l>Elmadam>Cosam>Addi>Melki>Neri>Shealtiel~l>Zerubbabel~l>Rhesa>Joanan>Joda>Josech>Semein>Mattathias>Maath>Naggai>Esli>Nahum>Amos>Mattathias~l>Joseph~b>Jannai>Melki~l>Levi~b>Matthat~b>Heli>Joseph (Luke)`.split('\n')){const c=l.includes(':'),a=c?l.split(':'):l.split('>'),[h,m]=a[0].split('|');let p=find(h);if(!p)continue;
+  for(const q of c?a[1].split(','):a.slice(1)){const n=q.split('~')[0],id=find(n,p)||add(T,n,p,m||'');if(!c)p=id}}}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let T,view,sel,hist=[],box={x:0,y:0,k:.6},uid=0,sample,dl;
+let O={color:true,wives:true,gen:false,ring:110,font:13,theme:'auto',lxx:true,tab:'wheel'};
+const blank=()=>({root:null,people:{}});
+function add(t,n,p,m='',gap=0){const id='p'+Date.now().toString(36)+(uid++);t.people[id]={n,p,m,gap,w:m?[]:[]};if(!p)t.root=id;else wife(t.people[p],m);return id}
+function wife(x,m){if(m&&!x.w.includes(m))x.w.push(m)}
+function defaults(){const t=blank(),k={};const get=(key,p,m)=>{const[a,g]=key.split('^');if(!k[a])k[a]=add(t,a.split('~')[0],p,m,+g||0);return k[a]};
+ for(const l of DATA.split('\n')){if(l.includes(':')){const[h,c]=l.split(':'),[f,m]=h.split('|'),p=get(f);c.split(',').forEach(n=>get(n,p,m))}else l.split('>').reduce((p,n)=>get(n,p),null)}return t}
+const NEW=`Manasseh>Machir>Gilead
+Gilead:Jeezer,Helek,Asriel,Shechem,Shemida,Hepher
+Hepher>Zelophehad
+Zelophehad:Mahlah,Noah,Hoglah,Milcah,Tirzah
+Ephraim:Shuthelah,Becher,Tahan,Beriah
+Shuthelah:Eran,Edem (LXX list)
+Ephraim>Ladan^4>Ammihud>Elishama>Nun>Joshua
+Izhar:Korah,Nepheg,Zichri
+Korah:Assir,Elkanah,Abiasaph
+Abiasaph>Elkanah^6>Samuel
+Samuel:Joel,Abijah
+Uzziel:Mishael,Elzaphan,Sithri
+Merari:Mahli,Mushi
+Gershon:Libni,Shimei
+Reuben/Pallu>Eliab
+Eliab:Nemuel,Dathan,Abiram
+Perez/Hezron:Jerahmeel,Caleb
+Caleb>Hur>Uri>Bezalel
+Jerahmeel:Ram,Bunah,Oren,Ozem,Ahijah
+Zerah:Zimri,Ethan,Heman,Calcol,Dara
+Zerah>Carmi^1>Achan
+Benjamin>Abiel^8
+Abiel:Kish,Ner
+Kish>Saul
+Ner>Abner
+Saul:Jonathan,Malchishua,Abinadab,Ish-bosheth,Merab,Michal
+Jonathan>Mephibosheth>Micah
+Micah:Pithon,Melech,Tarea,Ahaz
+Zeruiah:Abishai,Joab,Asahel
+Jesse/Abigail>Amasa
+Phinehas>Abishua>Bukki>Uzzi>Zerahiah>Meraioth>Amariah>Ahitub>Zadok>Ahimaaz>Azariah>Johanan>Azariah~3>Amariah~3>Ahitub~3>Zadok~3>Shallum>Hilkiah>Azariah~4>Seraiah>Jehozadak>Jeshua>Joiakim>Eliashib>Joiada>Jonathan~4>Jaddua
+Seraiah>Ezra
+Ithamar>Eli^3
+Eli:Hophni,Phinehas
+Eli/Phinehas>Ahitub>Ahimelech>Abiathar
+Joram>Ahaziah>Joash>Amaziah
+Josiah:Jehoahaz,Jehoiakim,Zedekiah
+Zerubbabel:Meshullam,Hananiah,Shelomith
+Reuel:Nahath,Zerah,Shammah,Mizzah
+Gershom>Shebuel
+Japheth:Elisa (LXX only)
+Shem:Kainan (LXX)`;
+const DATES='Adam:-4004,930;Seth:-3874,912;Enosh:-3769,905;Kenan:-3679,910;Mahalalel:-3609,895;Jared:-3544,962;Jared/Enoch:-3382,365;Methuselah:-3317,969;Methuselah/Lamech:-3130,777;Noah:-2948,950;Shem:-2446,600;Arpachshad:-2346,438;Shelah:-2311,433;Eber:-2281,464;Peleg:-2247,239;Reu:-2217,239;Serug:-2185,230;Serug/Nahor:-2155,148;Terah:-2126,205;Abraham:-1996,175;Ishmael:-1910,137;Isaac:-1896,180;Jacob:-1836,147;Esau:-1836;Jacob/Levi:-1753,137;Joseph:-1745,110;Aaron:-1574,123;Moses:-1571,120;David:-1040,70;Solomon:-1000,60;Rehoboam:-975,58;Jehoshaphat:-914,60;Joram:-893,40;Uzziah:-826,68;Jotham:-783,41;Ahaz:-762,36;Hezekiah:-751,54;Hezekiah/Manasseh:-710,67;Amon:-664,24;Josiah:-648,39;Matthan/Jacob/Joseph:-30;Jesus:-5,33';
+const find=(path,par)=>{const P=T.people;let id=par;for(const n of path.split('/')){id=Object.keys(P).find(i=>P[i].n==n&&(!id||P[i].p==id));if(!id)return}return id};
+function up(t){const old=T;T=t;const P=t.people;if(P[t.root].n=='Adam'&&!(t.v>=4)){addMore();
+ for(const l of NEW.split('\n')){const c=l.includes(':'),a=c?l.split(':'):l.split('>'),[h,mo]=a[0].split('|');let q=find(h);if(!q)continue;
+  for(const e of c?a[1].split(','):a.slice(1)){const[k,g]=e.split('^'),n=k.split('~')[0],id=find(n,q)||add(t,n,q,'',+g||0);if(!c)q=id}}
+ const move=(c,par)=>{const i=find(c),j=find(par);if(i&&j){P[i].p=j;P[i].gap=0;P[i].m=''}};
+ move('Uzziah','Amaziah');move('Jeconiah','Jehoiakim');
+ const sh=find('Arpachshad/Shelah');if(sh)P[sh].p=add(t,'Kainan (LXX)',P[sh].p);
+ const merge=(dup,keep,up2)=>{if(!dup||!keep||dup==keep)return;P[keep].p2=up2||P[dup].p;for(const x of Object.values(P))if(x.p==dup)x.p=keep;delete P[dup]};
+ merge(find('Neri/Shealtiel'),find('Jeconiah/Shealtiel'));
+ const z=find('Jeconiah/Shealtiel');if(z){const all=Object.keys(P).filter(i=>P[i].n=='Zerubbabel'&&P[i].p==z);if(all[1]){for(const x of Object.values(P))if(x.p==all[1])x.p=all[0];delete P[all[1]]}}
+ merge(find('Joseph (Luke)'),find('Matthan/Jacob/Joseph'));
+ for(const d of DATES.split(';')){const[n,v]=d.split(':'),i=find(n),[b,a]=v.split(',');if(i){P[i].b=+b;if(a)P[i].a=+a}}
+ t.v=4}T=old;return t}
+function oldSvg(s){const c=s.match(/<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*\/><text[^>]*>([^<]*)/);if(!c)throw 0;
+ const un=x=>x.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),t=blank(),r=add(t,un(c[3]),null),lv=[[{id:r,a:0,s:7}]],seen=new Set;
+ for(const q of s.matchAll(/<path d="M([^"]+)"[^>]*\/><text[^>]*>([^<]*)/g)){if(seen.has(q[1]+q[2]))continue;seen.add(q[1]+q[2]);
+  const v=q[1].match(/-?[\d.]+(e-?\d+)?/g).map(Number),d=Math.round(v[2]/60),ang=(x,y)=>(Math.atan2(y-c[2],x-c[1])+Math.PI/2+4*Math.PI)%(2*Math.PI),a=ang(v[0],v[1]);
+  let sp=(ang(v[7],v[8])-a+2*Math.PI)%(2*Math.PI);if(sp<1e-6)sp=2*Math.PI;const mid=a+sp/2;
+  const par=d==1?lv[0][0]:(lv[d-1]||[]).find(o=>(mid-o.a+4*Math.PI)%(2*Math.PI)<=o.s);if(!par)continue;
+  (lv[d]=lv[d]||[]).push({id:add(t,un(q[2]),par.id),a,s:sp})}return t}
+function kids(){const k={};for(const[id,x]of Object.entries(T.people))if(x.p)(k[x.p]=k[x.p]||[]).push(id);for(const p in k){const w=T.people[p].w;k[p].sort((a,b)=>w.indexOf(T.people[a].m)-w.indexOf(T.people[b].m))}return k}
+let files=[],cur=0;function store(){O.view=view;if(files[cur])files[cur].T=T;try{localStorage.ft=JSON.stringify({files,cur,O})}catch(e){}}
+function edit(f){hist.push(JSON.stringify(T));if(hist.length>50)hist.shift();f();store();draw();panel()}
+const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
+let pos={},R=100;
+const PAL=['#c0392b','#2471a3','#1e8449','#8e44ad','#d68910','#117a65','#a04000','#5d6d7e'];
+function draw(){if(!T.people[view])view=T.root;const P=T.people,K=kids(),lf={},size={},F=O.font;let chars=8;
+ const count=i=>{chars=Math.max(chars,label(P[i]).length);let l=0,n=1;for(const c of K[i]||[]){count(c);l+=lf[c];n+=size[c]}lf[i]=l||1;size[i]=n};count(view);
+ const col={},seq=[],paint=(i,h,cu)=>{const x=P[i];cu=x.c||cu;col[i]=cu||(O.color?`hsl(${Math.round(h)%360} 60% 55%)`:'var(--fill)');seq.push(i);const ks=K[i]||[];
+  ks.forEach((c,j)=>paint(c,h+(ks.length<2?5:j*29+25+150*Math.log(size[c])/Math.log(size[view]+1)),cu))};paint(view,35,'');
+ const dep={[view]:0},depth=i=>{if(i in dep)return dep[i];const x=P[i];dep[i]=0;let d=depth(x.p)+1+x.gap;if(x.p2&&x.p2 in size)d=Math.max(d,depth(x.p2)+1);return dep[i]=d};
+ seq.forEach(depth);
+ const text=(x,y,rot,t,sz=F,start)=>`<text transform="translate(${x} ${y}) rotate(${rot})" font-size="${sz}"${start?' style="text-anchor:start"':''}>${esc(t)}</text>`;
+ const ring=(i,c)=>`stroke="${i==sel?'var(--ink)':c}" stroke-width="${i==sel?4:1.5}"`;
+ let out='',top='';pos={};
+ if(O.tab=='time'){const Sx=3,RH=F+12,B={},A={};
+  const dated=i=>P[i].b!=null;
+  const ahead=i=>{if(dated(i))return[P[i].b,0];for(const c of K[i]||[]){const a=ahead(c);if(a)return[a[0],a[1]+1+P[c].gap]}};
+  for(const i of seq){const x=P[i];if(dated(i))B[i]=x.b;else{const pb=i==view?null:B[x.p],nx=ahead(i);
+     if(pb==null)B[i]=nx?nx[0]-30*nx[1]:(x.p&&P[x.p].b!=null?P[x.p].b+30:-4004);
+     else{const g=x.gap+1;B[i]=nx&&nx[0]>pb?pb+(nx[0]-pb)*g/(g+nx[1]):pb+28*g}}A[i]=x.a||0}
+  const x0=B[view]*Sx;seq.forEach((i,r)=>pos[i]=[B[i]*Sx-x0,r*RH]);
+  const yr=v=>v<0?-Math.round(v)+' BC':'AD '+Math.round(v);
+  for(const i of seq){const x=P[i],[X,y]=pos[i],w=(A[i]||50)*Sx;
+   for(const q of [i!=view&&x.p,x.p2])if(q&&pos[q])out+=`<path d="M${X} ${pos[q][1]}V${y}" fill="none" stroke="${col[i]}" stroke-width="1.5" ${q==x.p2||x.gap?'stroke-dasharray="5 4"':''}/>`;
+   out+=`<rect data-id="${i}" x="${X}" y="${y-RH/2+2}" width="${w}" height="${RH-4}" rx="3" fill="${col[i]}" fill-opacity="${A[i]?.75:.3}" ${ring(i,col[i])} ${A[i]?'':'stroke-dasharray="4 3"'}/>`;
+   top+=text(X+5,y,0,label(x)+'  '+(x.b!=null?'':'c. ')+yr(B[i])+(A[i]?', lived '+A[i]:''),F,1)}
+  const all=Object.values(B),lo=Math.floor(Math.min(...all)/250)*250,hi=Math.max(...all)+250;
+  let ax='';for(let v=lo;v<=hi;v+=250){const X=v*Sx-x0;ax+=`<path d="M${X} ${-RH*2}V${seq.length*RH}" stroke="var(--line)" opacity=".25"/>`+text(X,-RH*2.5,0,v==0?'BC | AD':yr(v),F)}
+  $('g').innerHTML=ax+out+top;R=Math.max((hi-lo)*Sx,seq.length*RH)/2;move();return}
+ const W=Math.max(O.ring,chars*F*.58+20),H=Math.max(80,lf[view]*(F+4)/6.2832),mid={[view]:0};R=H;
+ const at=(r,a)=>pt(r,a).map(Number);
+ const arc=(r,a,b)=>`A${r} ${r} 0 ${Math.abs(b-a)>Math.PI?1:0} ${b>a?1:0} ${pt(r,b)}`;
+ const rad=(t,r,a,sz)=>{const[x,y]=pt(r,a);let d=a*180/Math.PI-90;if(a>Math.PI)d+=180;return text(x,y,d.toFixed(2),t,sz)};
+ pos[view]=[0,0];
+ const go=(id,a,b)=>{let s=a;for(const c of K[id]||[]){const x=P[c],e=s+(b-a)*lf[c]/lf[id],m=(s+e)/2,end=Math.min(e,s+6.2831),r0=H+(dep[c]-1)*W,r1=r0+W,pr=id==view?H:H+dep[id]*W;R=Math.max(R,r1);pos[c]=at(r0+W/2,m);
+   if(r0>pr+1){out+=`<path d="M${pt(pr,m)}L${pt(r0,m)}" stroke="${col[c]}" stroke-width="3" stroke-dasharray="7 5"/>`;if(x.gap)top+=rad(x.gap+' skipped',(pr+r0)/2,m+8/r0,10)}
+   out+=`<path data-id="${c}" d="M${pt(r0,s)}${arc(r0,s,end)}L${pt(r1,end)}${arc(r1,end,s)}Z" fill="${col[c]}" fill-opacity=".65" ${ring(c,'var(--bg)')}/>`;
+   top+=rad(label(x)+(O.gen?' '+(dep[c]+1):''),r0+W/2,m,F);
+   if(O.wives&&x.m)out+=`<path d="M${pt(r0+4,s+.001)}${arc(r0+4,s+.001,end-.001)}" fill="none" stroke="${PAL[(P[id].w.indexOf(x.m)+8)%8]}" stroke-width="6"/>`;
+   go(c,s,e);s=e}};
+ go(view,0,2*Math.PI);
+ for(const i of seq){const q=P[i].p2;if(q&&pos[q])top+=`<path d="M${pos[q]}Q0 0 ${pos[i]}" fill="none" stroke="${col[q]}" stroke-width="3" stroke-dasharray="3 6"/>`}
+ $('g').innerHTML=out+`<circle data-id="${view}" r="${H}" fill="${col[view]}" fill-opacity=".65" ${ring(view,'var(--ink)')}/>`+top+text(0,0,0,label(P[view]),Math.max(F,Math.min(40,H*3/label(P[view]).length)));move()}
+function focus(){const s=$('svg');if(O.tab=='time')box={k:1,x:-s.clientWidth/2+Math.max(O.ring,200)/2+20,y:0};else{const r=Math.min(R,pos[view]&&R>900?900:R);box={x:0,y:0,k:Math.min(s.clientWidth,s.clientHeight)/2/(r+20)}}move()}
+function move(){const s=$('svg');$('g').setAttribute('transform',`translate(${s.clientWidth/2+box.x} ${s.clientHeight/2+box.y}) scale(${box.k})`)}
+function fit(){const s=$('svg');if(O.tab=='time')return focus();box={x:0,y:0,k:Math.min(s.clientWidth,s.clientHeight)/2/(R+20)};move()}
+const close='<button id="x">Close</button>';
+function show(h){const a=$('side');a.innerHTML=h;a.hidden=false;if($('x'))$('x').onclick=()=>{a.hidden=true;sel=null;draw()}}
+function panel(){const x=T.people[sel];if(!x){$('side').hidden=true;return}const f=x.p&&T.people[x.p];
+ const inp=(i,l,v,a='')=>`<label>${l}<input id="${i}" value="${esc(v??'')}" ${a}></label>`,sec=(t,h)=>`<details><summary>${t}</summary>${h}</details>`;
+ show(`<h2>${esc(label(x))}</h2><div>${f?'Child of '+esc(f.n):'Top of the tree'}${x.p2&&T.people[x.p2]?', also listed under '+esc(T.people[x.p2].n):''}</div><button id="c">Put in the center</button>
+ ${sec('Edit details',inp('n','Name',x.n)+inp('w','Wives',x.w.join(', '))+(f?inp('m','Mother',x.m)+inp('gp','Skipped generations',x.gap,'type="number" min="0"'):'')+inp('bn','Born (BC is negative)',x.b,'type="number"')+inp('ag','Years lived',x.a,'type="number" min="1"'))}
+ ${sec('Add people',`<input id="kid" placeholder="Children: Name, Name"><input id="km" placeholder="Their mother (optional)"><button id="ak">Add children</button>`+(f?`<input id="bt" placeholder="Missed person’s name"><button id="ab">Add between ${esc(f.n)} and ${esc(x.n)}</button>`:'<input id="par" placeholder="Parent’s name"><button id="ap">Add above</button>'))}
+ ${sec('Color',inp('col','This line',x.c||'#d2b48c','type="color"')+'<button id="nc">Back to automatic</button>')}
+ ${f?'<button id="del">Delete with descendants</button>':''}${close}`);
+ const on=(i,e,fn)=>{if($(i))$(i)[e]=fn},v=i=>$(i).value.trim(),num=i=>v(i)===''?undefined:+v(i),list=i=>v(i).split(',').map(s=>s.trim()).filter(Boolean);
+ on('c','onclick',()=>{view=sel;store();draw();focus()});
+ on('n','onchange',()=>v('n')&&edit(()=>x.n=v('n')));
+ on('w','onchange',()=>edit(()=>{const nw=list('w');for(const c of Object.values(T.people))if(c.p==sel&&c.m&&!nw.includes(c.m))nw.push(c.m);x.w=nw}));
+ on('m','onchange',()=>edit(()=>{x.m=v('m');wife(f,x.m)}));
+ on('gp','onchange',()=>edit(()=>x.gap=Math.max(0,parseInt(v('gp'))||0)));
+ on('bn','onchange',()=>edit(()=>x.b=num('bn')));on('ag','onchange',()=>edit(()=>x.a=num('ag')));
+ on('col','onchange',()=>edit(()=>x.c=$('col').value));on('nc','onclick',()=>edit(()=>x.c=''));
+ on('ak','onclick',()=>{const ns=list('kid'),m=v('km');if(ns.length)edit(()=>ns.forEach(n=>add(T,n,sel,m)))});
+ on('ab','onclick',()=>{const n=v('bt');if(n)edit(()=>{const id=add(T,n,x.p,x.m,0);x.p=id;x.m='';x.gap=Math.max(0,x.gap-1)})});
+ on('ap','onclick',()=>{const n=v('par');if(n)edit(()=>{const o=T.root,id=add(T,n,null);T.people[o].p=id;if(view==o)view=id})});
+ on('del','onclick',()=>{const b=$('del');if(b.textContent!='Press again to delete'){b.textContent='Press again to delete';return}edit(()=>{const K=kids(),rm=i=>{(K[i]||[]).forEach(rm);delete T.people[i]},p=x.p;rm(sel);sel=p})})}
+function load(t,name){if(!t||!t.people||!t.people[t.root]||t.people[t.root].p)throw 0;for(const x of Object.values(t.people)){x.n=String(x.n);x.w=(x.w||[]).map(String);x.m=String(x.m||'');x.gap=+x.gap||0;x.c=/^#[0-9a-f]{6}$/i.test(x.c)?x.c:'';x.d=String(x.d||'');if(x.p&&!t.people[x.p])throw 0}
+ files[cur].T=T;cur=files.push({name:name||'Tree '+(files.length+1),T:t})-1;pick(cur)}
+function fromList(list){const t=blank(),ids=[];let pend=list.map((x,i)=>({...x,i}));const roots=pend.filter(x=>x.parent==null);if(!roots.length)throw 0;
+ if(roots.length>1){const top=add(t,'Unknown ancestor',null);roots.forEach(x=>x.parent=-1);ids[-1]=top}
+ for(let more=true;more;){more=false;pend=pend.filter(x=>{if(x.parent!=null&&!ids[x.parent])return true;ids[x.i]=add(t,String(x.name),x.parent==null?null:ids[x.parent],x.mother||'',+x.gap||0);(x.wives||[]).forEach(w=>wife(t.people[ids[x.i]],String(w)));more=true;return false})}return t}
+function outline(s){const st=[],l=[];for(const line of s.split('\n')){if(!line.trim())continue;const d=line.match(/^\s*/)[0].length;while(st.length&&st.at(-1)[0]>=d)st.pop();const[name,mother]=line.trim().split('|');l.push({name:name.trim(),mother:(mother||'').trim(),parent:st.length?st.at(-1)[1]:null});st.push([d,l.length-1])}return l}
+$('imp').onclick=()=>{sel=null;show(`<h2>Make a tree</h2><div>Add a picture, paste text, or both. Without Claude, indent each child under the parent: Name | Mother</div><input id="pic" type="file" accept="image/*"><textarea id="tx" rows="8"></textarea><button id="go">Make tree</button><div id="msg"></div>${close}`);
+ $('go').onclick=async()=>{const s=$('tx').value,f=$('pic').files[0],msg=$('msg');if(!s.trim()&&!f){msg.textContent='Add a picture or some text first.';return}
+  try{let l;if(sample){msg.textContent='Reading it…';l=await sample.json('Turn this genealogy into a JSON array only. Each item: {"name":string,"parent":array index of the father or listed parent, or null for the top ancestor,"mother":string,"wives":[string],"gap":number of unnamed generations before this person}. Wives are not items unless they are the listed parent. Do not invent people.\n\n'+s,f?{images:[f]}:{})}else{if(f){msg.textContent='Pictures can’t be read in this view. Paste text instead.';return}l=outline(s)}
+   load(fromList(l));show('<div>Tree made. Check the names against your source. Undo brings back the old tree.</div>'+close)}catch(e){msg.textContent='Couldn’t make a tree from that. Try a clearer picture or indented text.'}}};
+$('set').onclick=()=>{$('bar').hidden=!$('bar').hidden;if($('bar').hidden){$('side').hidden=true;return}sel=null;const c=(k,n)=>`<label>${n}<input type="checkbox" data-o="${k}" ${O[k]?'checked':''}></label>`;
+ show(`<h2>Settings</h2>${c('color','Color each child’s line from the center')}${c('wives','Show mothers')}${c('lxx','Show Septuagint names')}${c('gen','Show generation numbers')}<label>Ring width<input type="range" data-o="ring" min="70" max="200" value="${O.ring}"></label><label>Text size<input type="range" data-o="font" min="9" max="22" value="${O.font}"></label><label>Theme<select data-o="theme">${['auto','light','dark'].map(t=>`<option ${O.theme==t?'selected':''}>${t}</option>`).join('')}</select></label><button id="def">Load the Bible tree</button>${close}`);
+ $('side').querySelectorAll('[data-o]').forEach(i=>i.oninput=()=>{O[i.dataset.o]=i.type=='checkbox'?i.checked:i.type=='range'?+i.value:i.value;theme();store();draw()});
+ $('def').onclick=()=>load(defaults(),'Bible')};
+const theme=()=>{if(O.theme!='auto')document.documentElement.dataset.theme=O.theme;else delete document.documentElement.dataset.theme};
+const tabs=()=>['wheel','time'].forEach((t,i)=>$('t'+(i+1)).style.fontWeight=O.tab==t?'bold':'normal');
+['wheel','time'].forEach((t,i)=>$('t'+(i+1)).onclick=()=>{O.tab=t;tabs();store();draw();focus()});
+$('all').onclick=()=>{view=T.root;draw();focus()};
+$('up').onclick=()=>{view=T.people[view].p||view;draw();focus()};
+$('fit').onclick=()=>fit();
+$('undo').onclick=()=>{if(!hist.length)return;T=JSON.parse(hist.pop());sel=null;store();draw();panel()};
+$('find').onchange=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const all=Object.keys(T.people).filter(i=>T.people[i].n.toLowerCase().includes(q));if(!all.length)return;sel=all[(all.indexOf(sel)+1)%all.length];if(!pos[sel])view=T.root;draw();box.k=1;box.x=-pos[sel][0];box.y=-pos[sel][1];move();panel()};
+async function give(filename,data){try{if(dl){await dl.save({filename,data});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}catch(e){}}
+$('save').onclick=()=>give(files[cur].name+'.json',JSON.stringify({version:2,...T}));
+$('open').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const s=await f.text();load(/^\s*</.test(s)?oldSvg(s):JSON.parse(s),f.name.replace(/\.\w+$/,''))}catch(x){sel=null;show('<div>That file isn’t a tree this app can read. Use a .json save or an old .svg chart.</div>'+close)}e.target.value=''};
+const pts=new Map;let moved=0,hit;const s=$('svg');
+const zoom=(f,cx,cy)=>{const b=s.getBoundingClientRect(),k=Math.min(50,Math.max(1e-6,box.k*f)),q=k/box.k,dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2;box={k,x:dx-(dx-box.x)*q,y:dy-(dy-box.y)*q};move()};
+s.onpointerdown=e=>{if(!pts.size){moved=0;hit=e.target.dataset.id}pts.set(e.pointerId,e);s.setPointerCapture(e.pointerId)};
+s.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const o=[...pts.values()].find(q=>q.pointerId!=e.pointerId),dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(o){const d=q=>Math.hypot(q.clientX-o.clientX,q.clientY-o.clientY);zoom(d(e)/(d(p)||1),(e.clientX+o.clientX)/2,(e.clientY+o.clientY)/2)}else{box.x+=dx;box.y+=dy;move()}pts.set(e.pointerId,e)};
+s.onpointerup=s.onpointercancel=e=>{pts.delete(e.pointerId);if(e.type=='pointerup'&&moved<8&&hit){sel=hit;draw();panel()}};
+s.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+try{const d=window.EMBED||JSON.parse(localStorage.ft);files=d.files||[{name:'My tree',T:d.T}];cur=d.cur||0;Object.assign(O,d.O)}catch(e){}
+files=files.filter(f=>f.T&&f.T.people&&f.T.people[f.T.root]);if(!files.length)files=[{name:'Bible',T:defaults()}];if(!files[cur])cur=0;
+for(const f of files)up(f.T);
+function list(){$('fl').innerHTML=files.map((f,i)=>`<button data-f="${i}" style="font-weight:${i==cur?'bold':'normal'}">${esc(f.name)}</button>`).join('')+'<button id="nw">New tree</button><input id="rn" aria-label="Rename this tree" value="'+esc(files[cur].name)+'"><button id="rm">Close this tree</button>';
+ $('fl').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{files[cur].T=T;pick(+b.dataset.f)});
+ $('nw').onclick=()=>{const t=blank();add(t,'First person',null);load(t)};
+ $('rn').onchange=e=>{files[cur].name=e.target.value||files[cur].name;store();list()};
+ $('rm').onclick=()=>{const b=$('rm');if(files.length<2)return;if(b.textContent!='Press again (save it first)'){b.textContent='Press again (save it first)';return}files.splice(cur,1);pick(0)}}
+function pick(i){cur=i;T=files[i].T;view=T.root;sel=null;hist=[];$('side').hidden=true;store();list();draw();focus()}
+T=files[cur].T;view=T.people[O.view]?O.view:T.root;theme();tabs();list();draw();focus();
+$('dlh').onclick=()=>{store();const data=JSON.stringify({files,cur,O}).replace(/</g,'\\u003c');give('family-tree.html','<!doctype html><meta charset="utf-8"><title>Family Tree Wheel</title><meta name="viewport" content="width=device-width,initial-scale=1">'+SHELL+'<script>window.EMBED='+data+'<\/script><script>'+SRC+'<\/script>')};
+(async()=>{try{sample=await window.claude.use('sample');if(sample&&!(await sample.limits()).images){$('imp').textContent='From text'}}catch(e){}})();
+(async()=>{try{dl=await window.claude.use('downloads')}catch(e){}})();
+</script>
